@@ -1,7 +1,7 @@
-from btclib.mnemonic import bip39
-
-import sys
+import hashlib
 import os
+import sys
+import unicodedata
 from os.path import dirname
 
 sys.path.append(os.path.join(dirname(dirname(__file__)), 'thirdparty/bls-signatures/python-impl'))
@@ -30,7 +30,11 @@ class BLSPrivateKey(object):
         Returns:
             PrivateKey: Private key object
         """
-        seed = bip39.seed_from_mnemonic(passphrase, '')
+        mnemonic = unicodedata.normalize('NFKD', passphrase)
+        if len(mnemonic.split(' ')) not in (12, 15, 18, 21, 24):
+            raise ValueError('Invalid mnemonic')
+
+        seed = hashlib.pbkdf2_hmac('sha512', mnemonic.encode(), b'mnemonic', 2048, 64)
 
         sk = BasicSchemeMPL.key_gen(seed)
 
