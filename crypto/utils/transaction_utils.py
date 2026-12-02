@@ -1,9 +1,11 @@
-from binascii import unhexlify
 import re
+from binascii import unhexlify
 
 from Cryptodome.Hash import keccak
+
 from crypto.configuration.network import Network
 from crypto.utils.rlp_encoder import RlpEncoder
+
 
 class TransactionUtils:
     @classmethod
@@ -28,11 +30,23 @@ class TransactionUtils:
             cls.to_be_array(int(transaction['gasLimit'])),
             to,
             cls.to_be_array(int(transaction.get('value', 0))),
-            bytes.fromhex(cls.parse_hex_from_str(transaction.get('data', ''))) if transaction.get('data') else b'',
+            (
+                bytes.fromhex(cls.parse_hex_from_str(transaction.get('data', '')))
+                if transaction.get('data')
+                else b''
+            ),
         ]
 
-        if not skip_signature and 'v' in transaction and transaction['v'] is not None and 'r' in transaction and 's' in transaction:
-            fields.append(cls.to_be_array(int(transaction['v']) + (Network.get_network().chain_id() * 2 + 35)))
+        has_signature = (
+            'v' in transaction
+            and transaction['v'] is not None
+            and 'r' in transaction
+            and 's' in transaction
+        )
+
+        if not skip_signature and has_signature:
+            v_offset = Network.get_network().chain_id() * 2 + 35
+            fields.append(cls.to_be_array(int(transaction['v']) + v_offset))
             fields.append(bytes.fromhex(transaction['r']).lstrip(b'\x00'))
             fields.append(bytes.fromhex(transaction['s']).lstrip(b'\x00'))
 
@@ -70,7 +84,7 @@ class TransactionUtils:
         if isinstance(value, bytes):
             return value
 
-        raise TypeError("Unsupported type for to_be_array")
+        raise TypeError('Unsupported type for to_be_array')
 
     @staticmethod
     def parse_hex_from_str(value: str) -> str:

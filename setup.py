@@ -29,8 +29,9 @@ setuptools.setup(
     author='Ark Ecosystem',
     author_email='info@ark.io',
     url='https://github.com/ArkEcosystem/python-crypto',
-    packages=setuptools.find_packages(exclude=['tests', 'tests.*', 'crypto/thirdparty/bls-signatures'])
-        + ['crypto/thirdparty/bls-signatures/python-impl'],
+    packages=setuptools.find_packages(
+        exclude=['tests', 'tests.*', 'crypto/thirdparty/bls-signatures'],
+    ) + ['crypto/thirdparty/bls-signatures/python-impl'],
     include_package_data=True,
     python_requires='>=3.11',
     install_requires=requires,

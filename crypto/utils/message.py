@@ -7,14 +7,20 @@ from Cryptodome.Hash import keccak
 from crypto.identity.private_key import PrivateKey
 from crypto.identity.public_key import PublicKey
 
-MESSAGE_PREFIX = b"\x19Ethereum Signed Message:\n"
+MESSAGE_PREFIX = b'\x19Ethereum Signed Message:\n'
+
 
 class Message(object):
     public_key: bytes
     message: bytes
     signature: bytes
 
-    def __init__(self, public_key: Union[bytes, str], message: Union[bytes, str], signature: Union[bytes, str]):
+    def __init__(
+        self,
+        public_key: Union[bytes, str],
+        message: Union[bytes, str],
+        signature: Union[bytes, str],
+    ):
         if isinstance(public_key, str):
             self.public_key = public_key.encode()
         else:
@@ -31,7 +37,11 @@ class Message(object):
             self.signature = signature
 
     @staticmethod
-    def new(public_key: Union[bytes, str], message: Union[bytes, str], signature: Union[bytes, str]):
+    def new(
+        public_key: Union[bytes, str],
+        message: Union[bytes, str],
+        signature: Union[bytes, str],
+    ):
         """Creates a new message object
 
         Returns:
@@ -64,7 +74,9 @@ class Message(object):
         private_key = PrivateKey.from_passphrase(passphrase)
         public_key = private_key.public_key
 
-        transaction_signature = private_key.sign(MESSAGE_PREFIX + (str(len(message))).encode() + message)
+        transaction_signature = private_key.sign(
+            MESSAGE_PREFIX + (str(len(message))).encode() + message
+        )
 
         signature_v = bytes([int(transaction_signature[0]) + 27]).hex()
         signature_r = transaction_signature[1:33].hex()

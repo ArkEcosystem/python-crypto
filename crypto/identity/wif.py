@@ -7,6 +7,7 @@ from binary.unsigned_integer.writer import write_bit8
 
 from crypto.configuration.network import Network
 
+
 class WIF:
     @staticmethod
     def from_passphrase(passphrase: str, network_wif: Optional[str] = None):

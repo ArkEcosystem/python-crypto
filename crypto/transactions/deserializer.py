@@ -1,23 +1,24 @@
 from binascii import unhexlify
 from typing import Optional
+
 from crypto.configuration.network import Network
+from crypto.enums.abi_function import AbiFunction
 from crypto.enums.contract_abi_type import ContractAbiType
 from crypto.transactions.types.abstract_transaction import AbstractTransaction
+from crypto.transactions.types.evm_call import EvmCall
 from crypto.transactions.types.multipayment import Multipayment
 from crypto.transactions.types.transfer import Transfer
-from crypto.transactions.types.evm_call import EvmCall
+from crypto.transactions.types.unvote import Unvote
 from crypto.transactions.types.username_registration import UsernameRegistration
 from crypto.transactions.types.username_resignation import UsernameResignation
-from crypto.transactions.types.vote import Vote
-from crypto.transactions.types.unvote import Unvote
 from crypto.transactions.types.validator_registration import ValidatorRegistration
 from crypto.transactions.types.validator_resignation import ValidatorResignation
 from crypto.transactions.types.validator_update import ValidatorUpdate
-
-from crypto.enums.abi_function import AbiFunction
+from crypto.transactions.types.vote import Vote
 from crypto.utils.abi_decoder import AbiDecoder
 from crypto.utils.rlp_decoder import RlpDecoder
 from crypto.utils.transaction_utils import TransactionUtils
+
 
 class Deserializer:
     SIGNATURE_SIZE = 64
@@ -46,7 +47,8 @@ class Deserializer:
         }
 
         if len(decoded_rlp) >= 9:
-            data['v'] = Deserializer.__parse_number(decoded_rlp[6]) - (Network.get_network().chain_id() * 2 + 35)
+            v_offset = Network.get_network().chain_id() * 2 + 35
+            data['v'] = Deserializer.__parse_number(decoded_rlp[6]) - v_offset
             data['r'] = Deserializer.__parse_hex(decoded_rlp[7]).zfill(64)
             data['s'] = Deserializer.__parse_hex(decoded_rlp[8]).zfill(64)
 
@@ -63,7 +65,10 @@ class Deserializer:
         return transaction
 
     @staticmethod
-    def decode_payload(data: dict, abi_type: ContractAbiType = ContractAbiType.CONSENSUS) -> Optional[dict]:
+    def decode_payload(
+        data: dict,
+        abi_type: ContractAbiType = ContractAbiType.CONSENSUS,
+    ) -> Optional[dict]:
         payload = data.get('data', '')
 
         if payload == '':
@@ -72,10 +77,8 @@ class Deserializer:
         decoder = AbiDecoder(abi_type)
         try:
             return decoder.decode_function_data(payload)
-        except Exception as e:
-            print(f"Error decoding payload: {str(e)}")
-
-        return None
+        except Exception:
+            return None
 
     def __guess_transaction_from_data(self, data: dict) -> AbstractTransaction:
         multipayment_payload_data = self.decode_payload(data, ContractAbiType.MULTIPAYMENT)

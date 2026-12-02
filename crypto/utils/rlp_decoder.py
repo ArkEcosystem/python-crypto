@@ -1,9 +1,11 @@
 import re
 from typing import TypedDict, Union
 
+
 class DecodedType(TypedDict):
     consumed: int
     result: Union[str, list]
+
 
 class RlpDecoder:
     @classmethod
@@ -47,7 +49,13 @@ class RlpDecoder:
         return result
 
     @classmethod
-    def __decode_children(cls, data: list[int], offset: int, child_offset: int, length: int) -> DecodedType:
+    def __decode_children(
+        cls,
+        data: list[int],
+        offset: int,
+        child_offset: int,
+        length: int,
+    ) -> DecodedType:
         result = []
         end = offset + 1 + length
 
@@ -77,7 +85,12 @@ class RlpDecoder:
             length = cls.__unarrayify_integer(data, offset + 1, length_length)
             cls.__check_offset(offset + 1 + length_length + length - 1, data)
 
-            return cls.__decode_children(data, offset, offset + 1 + length_length, length_length + length)
+            return cls.__decode_children(
+                data,
+                offset,
+                offset + 1 + length_length,
+                length_length + length,
+            )
 
         elif prefix >= 0xc0:
             length = prefix - 0xc0

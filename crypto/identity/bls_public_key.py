@@ -1,12 +1,13 @@
-import sys
 import os
+import sys
 from os.path import dirname
+
+from crypto.identity.bls_private_key import BLSPrivateKey
 
 sys.path.append(os.path.join(dirname(dirname(__file__)), 'thirdparty/bls-signatures/python-impl'))
 
-from schemes import PrivateKey
+from schemes import PrivateKey  # noqa: E402, I100, I201
 
-from crypto.identity.bls_private_key import BLSPrivateKey
 
 class BLSPublicKey:
     def __init__(self, public_key: bytes):

@@ -6,13 +6,13 @@ def test_validator_update_transaction(passphrase, load_transaction_fixture):
 
     builder = (
         ValidatorUpdateBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .validator_proof(fixture['validatorPassphrase'], fixture['registrantAddress'])
-            .to(fixture['data']['to'])
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .validator_proof(fixture['validatorPassphrase'], fixture['registrantAddress'])
+        .to(fixture['data']['to'])
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(fixture['data']['gasPrice'])
@@ -35,12 +35,12 @@ def test_validator_update_transaction_with_default_to(passphrase, load_transacti
 
     builder = (
         ValidatorUpdateBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .validator_proof(fixture['validatorPassphrase'], fixture['registrantAddress'])
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .validator_proof(fixture['validatorPassphrase'], fixture['registrantAddress'])
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(fixture['data']['gasPrice'])

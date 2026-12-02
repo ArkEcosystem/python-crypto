@@ -12,7 +12,7 @@ class ValidatorUpdateBuilder(AbstractTransactionBuilder):
     def validator_proof(self, passphrase: str, registrant_address: str):
         bls = ProofOfPossession.from_passphrase(passphrase, registrant_address)
         self.transaction.data['validatorPublicKey'] = '0x' + bls['pk']
-        self.transaction.data['validatorProof']     = '0x' + bls['pop']
+        self.transaction.data['validatorProof'] = '0x' + bls['pop']
         self.transaction.refresh_payload_data()
         return self
 

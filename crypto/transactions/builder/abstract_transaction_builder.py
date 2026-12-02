@@ -64,4 +64,4 @@ class AbstractTransactionBuilder:
         return self.transaction.to_json()
 
     def get_transaction_instance(self, data: dict) -> AbstractTransaction:
-        raise NotImplementedError("Subclasses must implement get_transaction_instance()")
+        raise NotImplementedError('Subclasses must implement get_transaction_instance()')

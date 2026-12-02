@@ -1,10 +1,14 @@
 from binascii import hexlify
 from hashlib import sha256
-from coincurve import PrivateKey as PvtKey
+
 from Cryptodome.Hash import keccak
+
 from base58 import b58decode
 
+from coincurve import PrivateKey as PvtKey
+
 from crypto.configuration.network import Network
+
 
 class PrivateKey(object):
     def __init__(self, private_key: str):
@@ -92,7 +96,7 @@ class PrivateKey(object):
 
         version = wif[0:2]
         if version != Network.get_network().wif():
-            raise ValueError(f"Invalid network version: {version}")
+            raise ValueError(f'Invalid network version: {version}')
 
         private_key = wif[2:66]
 

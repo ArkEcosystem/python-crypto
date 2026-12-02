@@ -1,7 +1,8 @@
 # crypto/utils/abi_encoder.py
 
-from crypto.utils.abi_base import AbiBase
 import binascii
+
+from crypto.utils.abi_base import AbiBase
 
 
 class AbiEncoder(AbiBase):
@@ -54,16 +55,18 @@ class AbiEncoder(AbiBase):
         return abi_item, signature
 
     def get_abi_item(self, abi, name, args):
-        matching_items = [item for item in abi if item['type'] == 'function' and item['name'] == name]
+        matching_items = [
+            item for item in abi if item['type'] == 'function' and item['name'] == name
+        ]
         if not matching_items:
-            raise Exception(f"Function not found in ABI: {name}")
+            raise Exception(f'Function not found in ABI: {name}')
 
         for item in matching_items:
             inputs = item.get('inputs', [])
             if len(inputs) == len(args):
                 return item
 
-        raise Exception(f"Function with matching arguments not found in ABI: {name}")
+        raise Exception(f'Function with matching arguments not found in ABI: {name}')
 
     def encode_abi_parameters(self, params, values):
         if len(params) != len(values):
@@ -208,7 +211,7 @@ class AbiEncoder(AbiBase):
             }
         param_size = int(param_size_str)
         if bytes_size != param_size:
-            raise Exception(f"Bytes size mismatch: expected {param_size}, got {bytes_size}")
+            raise Exception(f'Bytes size mismatch: expected {param_size}, got {bytes_size}')
         value_padded = value.ljust(64, '0')
         return {
             'dynamic': False,

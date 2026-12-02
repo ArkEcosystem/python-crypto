@@ -1,8 +1,8 @@
 import hashlib
 
-from base58 import b58decode_check, b58encode_check
-
 from Cryptodome.Hash import RIPEMD160
+
+from base58 import b58decode_check, b58encode_check
 
 from crypto.identity.private_key import PrivateKey
 

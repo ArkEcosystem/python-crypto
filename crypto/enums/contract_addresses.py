@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ContractAddresses(Enum):
     CONSENSUS = '0x535B3D7A252fa034Ed71F0C53ec0C6F784cB64E1'
     MULTIPAYMENT = '0x00EFd0D4639191C49908A7BddbB9A11A994A8527'

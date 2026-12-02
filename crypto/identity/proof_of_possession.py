@@ -1,15 +1,15 @@
-import sys
 import os
+import sys
 from os.path import dirname
-
-sys.path.append(os.path.join(dirname(dirname(__file__)), 'thirdparty/bls-signatures/python-impl'))
-
-from schemes import PrivateKey as BLSSchemePrivateKey, core_sign_mpl
 
 from crypto.configuration.network import Network
 from crypto.exceptions import InvalidProofOfPossessionException
 from crypto.identity.address import Address
 from crypto.identity.bls_private_key import BLSPrivateKey
+
+sys.path.append(os.path.join(dirname(dirname(__file__)), 'thirdparty/bls-signatures/python-impl'))
+
+from schemes import PrivateKey as BLSSchemePrivateKey, core_sign_mpl  # noqa: E402, I100, I201
 
 POP_DST = b'MAINSAIL_BLS_POP_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_'
 
@@ -69,10 +69,10 @@ class ProofOfPossession:
 
         cls.validate_registrant_address(registrant_address)
 
-        sk      = BLSSchemePrivateKey.from_bytes(private_key_bytes)
-        pk      = bytes(sk.get_g1())
+        sk = BLSSchemePrivateKey.from_bytes(private_key_bytes)
+        pk = bytes(sk.get_g1())
         message = cls.build_message(Network.get_network().chain_id(), registrant_address, pk)
-        pop     = bytes(core_sign_mpl(sk, message, POP_DST))
+        pop = bytes(core_sign_mpl(sk, message, POP_DST))
 
         return {'pk': pk.hex(), 'pop': pop.hex()}
 
