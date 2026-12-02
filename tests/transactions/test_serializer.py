@@ -1,3 +1,5 @@
+import pytest
+
 from crypto.transactions.serializer import Serializer
 from crypto.transactions.types.transfer import Transfer
 from crypto.transactions.types.vote import Vote
@@ -34,3 +36,8 @@ def test_validator_resignation_serialization(load_transaction_fixture):
     transaction = ValidatorResignation(fixture['data'])
     serializer = Serializer.new(transaction)
     assert serializer.serialize().hex() == fixture['serialized']
+
+
+def test_it_requires_a_transaction():
+    with pytest.raises(ValueError, match='No transaction data provided'):
+        Serializer(None)

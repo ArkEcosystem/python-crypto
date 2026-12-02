@@ -1,4 +1,5 @@
 from crypto.utils.abi.argument_decoder import ArgumentDecoder
+from crypto.utils.abi_encoder import AbiEncoder
 
 
 def test_it_should_decode_address():
@@ -40,3 +41,16 @@ def test_it_should_decode_bool_as_false():
     decoder = ArgumentDecoder(payload)
 
     assert decoder.decode_bool() == expected
+
+
+def test_it_should_decode_string():
+    payload = AbiEncoder().encode_abi_parameters([{'name': 'a', 'type': 'string'}], ['john'])[2:]
+
+    assert ArgumentDecoder(payload).decode_string() == 'john'
+
+
+def test_it_should_treat_invalid_hex_as_empty():
+    decoder = ArgumentDecoder('not hex')
+
+    assert decoder.bytes == b''
+    assert decoder.decode_unsigned_int() == 0

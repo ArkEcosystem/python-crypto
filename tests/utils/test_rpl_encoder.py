@@ -1,3 +1,5 @@
+import pytest
+
 from crypto.utils.rlp_encoder import RlpEncoder
 from crypto.utils.transaction_utils import TransactionUtils
 
@@ -39,3 +41,21 @@ def test_encoding_hex_str():
     encoded = RlpEncoder.encode('0x3078ab')
 
     assert encoded == '833078ab'
+
+
+def test_encoding_empty_hex_str():
+    assert RlpEncoder.encode('0x') == '80'
+
+
+def test_encoding_odd_length_hex_str():
+    assert RlpEncoder.encode('0x1') == '01'
+
+
+def test_encoding_integers():
+    assert RlpEncoder.encode(0) == '80'
+    assert RlpEncoder.encode(1024) == '820400'
+
+
+def test_encoding_invalid_type():
+    with pytest.raises(ValueError, match='invalid type'):
+        RlpEncoder.encode(1.5)

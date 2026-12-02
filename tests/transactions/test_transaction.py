@@ -1,5 +1,7 @@
 from crypto.identity.private_key import PrivateKey
 from crypto.transactions.deserializer import Deserializer
+from crypto.transactions.types.abstract_transaction import AbstractTransaction
+from crypto.transactions.types.transfer import Transfer
 
 def test_compute_id_of_transaction(load_transaction_fixture):
     transaction = Deserializer.new(load_transaction_fixture('transactions/transfer')['serialized']).deserialize()
@@ -36,3 +38,26 @@ def test_transaction_to_json(load_transaction_fixture):
     transaction = Deserializer.new(load_transaction_fixture('transactions/transfer')['serialized']).deserialize()
     actual = transaction.to_json()
     assert isinstance(actual, str)
+
+
+def test_base_transaction_has_no_payload():
+    transaction = AbstractTransaction({'data': '0x1234'})
+
+    assert transaction.get_payload() == ''
+    assert transaction.data['data'] == ''
+
+
+def test_unsigned_transaction_cannot_be_verified(load_transaction_fixture):
+    fixture = load_transaction_fixture('transactions/transfer')
+    data = {key: value for key, value in fixture['data'].items() if key not in ['r', 's']}
+    transaction = Transfer(data)
+
+    assert transaction.recover_sender() is False
+    assert transaction.verify() is False
+
+
+def test_transaction_without_sender_public_key_cannot_be_verified(load_transaction_fixture):
+    fixture = load_transaction_fixture('transactions/transfer')
+    data = {key: value for key, value in fixture['data'].items() if key != 'senderPublicKey'}
+
+    assert Transfer(data).verify() is False

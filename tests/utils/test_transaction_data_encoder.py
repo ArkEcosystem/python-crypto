@@ -1,3 +1,4 @@
+from crypto.utils.abi_encoder import AbiEncoder
 from crypto.utils.transaction_data_encoder import TransactionDataEncoder
 
 
@@ -49,3 +50,15 @@ def test_encode_multi_payment(load_transaction_fixture):
         [fixture['Address']], ['1000']
     )
     assert encoded == fixture['Encoded']['MultiPayment']
+
+
+def test_encode_vote():
+    address = '0xC3bBE9B1CeE1ff85Ad72b87414B0E9B7F2366763'
+
+    expected = AbiEncoder().encode_function_call('vote', [address])
+
+    assert TransactionDataEncoder.vote(address) == expected
+
+
+def test_encode_unvote():
+    assert TransactionDataEncoder.unvote() == '0x3174b689'

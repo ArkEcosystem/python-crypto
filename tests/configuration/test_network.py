@@ -42,3 +42,7 @@ def test_set_custom_network():
     assert result.chain_id() == 20000
 
     Network.set_network(Testnet())  # set back to Testnet so other tests don't fail
+
+
+def test_mainnet_epoch():
+    assert Mainnet().epoch() == '2017-03-21T13:00:00.000Z'

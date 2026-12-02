@@ -17,3 +17,7 @@ def test_address_from_passphrase(identity):
 def test_it_should_validate_the_address(identity):
     assert Address.validate(identity['data']['address']) is True
     assert Address.validate(identity['data']['address'][2:]) is False
+
+
+def test_it_should_not_validate_an_address_with_a_trailing_newline(identity):
+    assert Address.validate(identity['data']['address'] + '\n') is False
