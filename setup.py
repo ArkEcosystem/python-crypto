@@ -6,7 +6,6 @@ requires = [
     'binary-helpers>=0.0.4',
     'coincurve>=21.0.0',
     'pycryptodomex>=3.24.2',
-    'cryptography>=50.0.2',
 ]
 
 tests_require = [

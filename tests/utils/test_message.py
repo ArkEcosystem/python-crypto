@@ -58,3 +58,25 @@ def test_to_json(load_transaction_fixture):
     assert data['signature'] == fixture['signature']
     assert data['public_key'] == fixture['publicKey']
     assert data['message'] == fixture['message']
+
+
+def test_it_accepts_bytes(load_transaction_fixture):
+    fixture = load_transaction_fixture('message-sign')
+
+    result = Message.new(
+        message=fixture['message'].encode(),
+        signature=fixture['signature'][2:].encode(),
+        public_key=fixture['publicKey'].encode(),
+    )
+
+    assert result.verify() is True
+    assert str(result) == result.to_json()
+
+
+def test_sign_with_bytes(load_transaction_fixture, passphrase):
+    fixture = load_transaction_fixture('message-sign')
+
+    message = Message.sign(fixture['message'].encode(), passphrase.encode())
+
+    assert message.signature.decode() == fixture['signature'][2:]
+    assert message.public_key.decode() == fixture['publicKey']

@@ -79,10 +79,11 @@ class Deserializer:
 
     def __guess_transaction_from_data(self, data: dict) -> AbstractTransaction:
         multipayment_payload_data = self.decode_payload(data, ContractAbiType.MULTIPAYMENT)
-        if multipayment_payload_data is not None:
-            function_name = multipayment_payload_data.get('functionName')
-            if function_name == AbiFunction.MULTIPAYMENT.value:
-                return Multipayment(data)
+        if (
+            multipayment_payload_data is not None
+            and multipayment_payload_data.get('functionName') == AbiFunction.MULTIPAYMENT.value
+        ):
+            return Multipayment(data)
 
         consensus_payload_data = self.decode_payload(data)
         if consensus_payload_data is not None:

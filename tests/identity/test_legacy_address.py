@@ -1,3 +1,5 @@
+from base58 import b58encode_check
+
 from crypto.identity.legacy_address import LegacyAddress
 
 
@@ -30,3 +32,9 @@ def test_validate_invalid_address(legacy_identity):
 
 def test_validate_decoding_error(legacy_identity):
     assert LegacyAddress.validate('invalid', legacy_identity['pub_key_hash']) is False
+
+
+def test_it_rejects_an_address_with_the_wrong_length(legacy_identity):
+    address = b58encode_check(bytes([legacy_identity['pub_key_hash']]) + bytes(19)).decode()
+
+    assert LegacyAddress.validate(address, legacy_identity['pub_key_hash']) is False

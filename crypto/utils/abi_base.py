@@ -36,10 +36,7 @@ class AbiBase:
         return hex_str
 
     def is_valid_address(self, address):
-        # Compute the checksum address and compare
-        computed_checksum_address = Address.get_checksum_address(address.lower())
-
-        return address.lower() == computed_checksum_address.lower()
+        return isinstance(address, str) and Address.validate(address)
 
     def keccak256(self, input_str):
         k = keccak.new(digest_bits=256)

@@ -59,7 +59,7 @@ class RlpEncoder:
         return result
 
     @classmethod
-    def __get_bytes(cls, value: Union[str, bytes, int, list]) -> list:
+    def __get_bytes(cls, value: Union[str, bytes, int]) -> list:
         if isinstance(value, str) or isinstance(value, bytes):
             # Only strings carry a `0x` hex prefix, raw bytes can start with 0x3078 too
             is_hex_string = isinstance(value, str) and value.startswith('0x')
@@ -69,9 +69,6 @@ class RlpEncoder:
 
             if is_hex_string:
                 hex_str = value[2:]
-                if hex_str == '':
-                    return []
-
                 if len(hex_str) % 2 != 0:
                     hex_str = b'0' + hex_str
 
@@ -89,8 +86,5 @@ class RlpEncoder:
                 value >>= 8
 
             return result
-
-        if isinstance(value, list):
-            return [v & 0xff for v in value]
 
         raise ValueError('invalid type', type(value))

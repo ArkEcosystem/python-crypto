@@ -14,10 +14,7 @@ class AbiEncoder(AbiBase):
         return self.encode_function_data(parameters)
 
     def encode_function_call_hex(self, function_name, args=[]):
-        result = self.encode_function_call(function_name, args)
-        if not result.startswith('0x'):
-            return '0x' + result
-        return result
+        return self.encode_function_call(function_name, args)
 
     def encode_function_data(self, parameters):
         args = parameters.get('args', [])
@@ -52,8 +49,6 @@ class AbiEncoder(AbiBase):
                 raise Exception('Function name is not provided and ABI has multiple functions')
         else:
             abi_item = self.get_abi_item(abi, function_name, params.get('args', []))
-            if not abi_item:
-                raise Exception('Function not found in ABI: ' + function_name)
 
         signature = self.to_function_selector(abi_item)
         return abi_item, signature
@@ -128,11 +123,10 @@ class AbiEncoder(AbiBase):
                     'dynamic': True,
                     'encoded': '0x' + length_hex + data[2:],
                 }
-            if dynamic_child:
-                return {
-                    'dynamic': True,
-                    'encoded': data,
-                }
+            return {
+                'dynamic': True,
+                'encoded': data,
+            }
         encoded = ''.join([p['encoded'][2:] for p in prepared_params])
         return {
             'dynamic': False,
@@ -222,10 +216,11 @@ class AbiEncoder(AbiBase):
         }
 
     def encode_string(self, value):
-        hex_value = binascii.hexlify(value.encode('utf-8')).decode()
-        length_hex = '{:064x}'.format(len(value))
+        value_bytes = value.encode('utf-8')
+        hex_value = binascii.hexlify(value_bytes).decode()
+        length_hex = '{:064x}'.format(len(value_bytes))
         value_padded = hex_value
-        padding = (32 - (len(value) % 32)) % 32
+        padding = (32 - (len(value_bytes) % 32)) % 32
         if padding > 0:
             value_padded += '00' * padding
         return {
@@ -237,8 +232,13 @@ class AbiEncoder(AbiBase):
         dynamic = False
         prepared_params = []
         for index, component in enumerate(param['components']):
-            key = index if isinstance(value, list) else component.get('name')
-            if key not in value:
+            if isinstance(value, list):
+                key = index
+                missing = index >= len(value)
+            else:
+                key = component.get('name')
+                missing = key not in value
+            if missing:
                 raise Exception('Tuple value missing component: ' + component.get('name', ''))
             prepared_param = self.prepare_param(component, value[key])
             if prepared_param['dynamic']:

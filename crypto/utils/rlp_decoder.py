@@ -118,5 +118,5 @@ class RlpDecoder:
 
     @classmethod
     def __check_offset(cls, offset: int, data: list[int]) -> None:
-        if offset > len(data):
+        if offset >= len(data):
             raise ValueError('data short segment or out of range')

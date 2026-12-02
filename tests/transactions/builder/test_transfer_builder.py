@@ -1,3 +1,8 @@
+import json
+
+import pytest
+
+from crypto.transactions.builder.abstract_transaction_builder import AbstractTransactionBuilder
 from crypto.transactions.builder.transfer_builder import TransferBuilder
 from crypto.utils.unit_converter import UnitConverter
 
@@ -74,3 +79,22 @@ def test_it_should_handle_unit_converter(passphrase, address):
     assert builder.transaction.data['value'] == 10000000000000000000
 
     assert builder.verify()
+
+
+def test_it_should_convert_to_dict_and_json(passphrase):
+    builder = (
+        TransferBuilder
+        .new()
+        .to('0x6F0182a0cc707b055322CcF6d4CB6a5Aff1aEb22')
+        .value('100')
+        .sign(passphrase)
+    )
+
+    assert builder.to_dict() == builder.transaction.to_dict()
+    assert json.loads(builder.to_json()) == builder.to_dict()
+    assert str(builder) == builder.to_json()
+
+
+def test_it_requires_subclasses_to_create_the_transaction():
+    with pytest.raises(NotImplementedError):
+        AbstractTransactionBuilder({})

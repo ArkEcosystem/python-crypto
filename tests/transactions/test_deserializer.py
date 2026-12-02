@@ -1,4 +1,10 @@
+import pytest
+
+from crypto.enums.contract_abi_type import ContractAbiType
+from crypto.enums.contract_addresses import ContractAddresses
+from crypto.transactions.builder.evm_call_builder import EvmCallBuilder
 from crypto.transactions.deserializer import Deserializer
+from crypto.transactions.types.evm_call import EvmCall
 from crypto.transactions.types.multipayment import Multipayment
 from crypto.transactions.types.transfer import Transfer
 from crypto.transactions.types.username_registration import UsernameRegistration
@@ -7,6 +13,9 @@ from crypto.transactions.types.vote import Vote
 from crypto.transactions.types.unvote import Unvote
 from crypto.transactions.types.validator_registration import ValidatorRegistration
 from crypto.transactions.types.validator_resignation import ValidatorResignation
+from crypto.transactions.types.validator_update import ValidatorUpdate
+from crypto.utils.abi_encoder import AbiEncoder
+from crypto.utils.rlp_encoder import RlpEncoder
 
 def assert_deserialized(fixture, keys):
     deserializer = Deserializer.new(fixture['serialized'])
@@ -95,3 +104,73 @@ def test_parse_big_number():
 def test_parse_address():
     assert Deserializer._Deserializer__parse_address('0x52B7D2DCC80CD2E4000000') == '0x52B7D2DCC80CD2E4000000'
     assert Deserializer._Deserializer__parse_address('0x') is None
+
+
+def test_deserialize_validator_update(load_transaction_fixture):
+    fixture = load_transaction_fixture('transactions/validator-update')
+    transaction = assert_deserialized(
+        fixture,
+        ['hash', 'nonce', 'gasPrice', 'gasLimit', 'v', 'r', 's'],
+    )
+
+    assert isinstance(transaction, ValidatorUpdate)
+    assert transaction.data['validatorPublicKey'] == fixture['data']['validatorPublicKey']
+    assert transaction.data['validatorProof'] == fixture['data']['validatorProof']
+
+
+def test_deserialize_evm_call(load_transaction_fixture):
+    fixture = load_transaction_fixture('transactions/token-transfer')
+    transaction = assert_deserialized(
+        fixture,
+        ['hash', 'nonce', 'gasPrice', 'gasLimit', 'value', 'v', 'r', 's'],
+    )
+
+    assert isinstance(transaction, EvmCall)
+
+
+@pytest.mark.parametrize('abi_type, contract_address, function_name, args', [
+    (ContractAbiType.CONSENSUS, ContractAddresses.CONSENSUS, 'isValidatorRegistered', [
+        '0xC3bBE9B1CeE1ff85Ad72b87414B0E9B7F2366763',
+    ]),
+    (ContractAbiType.USERNAMES, ContractAddresses.USERNAMES, 'isUsernameValid', ['john']),
+])
+def test_deserialize_other_contract_calls_as_evm_call(
+    passphrase,
+    abi_type,
+    contract_address,
+    function_name,
+    args,
+):
+    payload = AbiEncoder(abi_type).encode_function_call(function_name, args)
+
+    builder = (
+        EvmCallBuilder
+        .new()
+        .payload(payload)
+        .to(contract_address.value)
+        .sign(passphrase)
+    )
+
+    transaction = Deserializer.new(builder.transaction.serialize().hex()).deserialize()
+
+    assert isinstance(transaction, EvmCall)
+    assert transaction.data['hash'] == builder.transaction.data['hash']
+
+
+def test_deserialize_unsigned_transaction():
+    serialized = RlpEncoder.encode([
+        b'\x01',
+        b'\x05',
+        (21000).to_bytes(3, 'big'),
+        bytes.fromhex('6f0182a0cc707b055322ccf6d4cb6a5aff1aeb22'),
+        (100).to_bytes(1, 'big'),
+        b'',
+    ])
+
+    transaction = Deserializer.new(serialized).deserialize()
+
+    assert isinstance(transaction, Transfer)
+    assert transaction.data['value'] == '100'
+    assert 'v' not in transaction.data
+    assert 'senderPublicKey' not in transaction.data
+    assert transaction.verify() is False

@@ -26,13 +26,13 @@ class UsernameRegistrationBuilder(AbstractTransactionBuilder):
         if len(username) < 1 or len(username) > 20:
             raise InvalidUsernameException(f'Username must be between 1 and 20 characters long. Got {len(username)} characters.')
 
-        if re.match('/[^a-z0-9_]/', username):
+        if re.search(r'[^a-z0-9_]', username):
             raise InvalidUsernameException('Username can only contain lowercase letters, numbers and underscores.')
 
-        if re.match('/^_|_$/', username):
+        if re.search(r'^_|_$', username):
             raise InvalidUsernameException('Username cannot start or end with an underscore.')
 
-        if re.match('/__/', username):
+        if '__' in username:
             raise InvalidUsernameException('Username cannot contain consecutive underscores.')
 
         return True

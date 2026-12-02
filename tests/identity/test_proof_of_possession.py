@@ -93,3 +93,16 @@ def test_it_rejects_an_invalid_registrant(registrant_address):
 def test_it_rejects_an_invalid_registrant_from_passphrase(passphrase):
     with pytest.raises(InvalidProofOfPossessionException):
         ProofOfPossession.from_passphrase(passphrase, '0xinvalid')
+
+
+def test_it_derives_the_bls_public_key(load_transaction_fixture):
+    fixture = load_transaction_fixture('transactions/validator-update')
+
+    public_key = ProofOfPossession.derive_bls_public_key(fixture['validatorPassphrase'])
+
+    assert '0x' + public_key == fixture['data']['validatorPublicKey']
+
+
+def test_it_rejects_a_zero_secret_key():
+    with pytest.raises(ValueError, match='BLS secret key must not be zero'):
+        ProofOfPossession.build_proof_of_possession(bytes(32), REGISTRANT)

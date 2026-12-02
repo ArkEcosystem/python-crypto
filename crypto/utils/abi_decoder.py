@@ -51,9 +51,8 @@ class AbiDecoder(AbiBase):
         array_components = self.get_array_components(type_)
         if array_components:
             length, base_type = array_components
-            param['type'] = base_type
 
-            return self.decode_array(bytes_data, offset, param, length)
+            return self.decode_array(bytes_data, offset, {**param, 'type': base_type}, length)
 
         if type_ == 'address':
             return self.decode_address(bytes_data, offset)
@@ -130,11 +129,7 @@ class AbiDecoder(AbiBase):
         value = '0x' + data[:size].hex()
         return value, 32
 
-    def decode_array(self, bytes_data, offset, param, length):
-        base_type = param['type']
-        element_type = param.copy()
-        element_type['type'] = base_type
-
+    def decode_array(self, bytes_data, offset, element_type, length):
         if length is None:
             data_offset = self.read_uint(bytes_data, offset)
             array_offset = data_offset
@@ -150,7 +145,8 @@ class AbiDecoder(AbiBase):
             cursor += consumed
             values.append(value)
 
-        return values, 32
+        # A fixed-length array is encoded in place, so it takes up all of its elements' slots
+        return values, 32 if length is None else cursor - offset
 
     def decode_tuple(self, bytes_data, offset, param):
         components = param['components']
@@ -163,7 +159,7 @@ class AbiDecoder(AbiBase):
             name = component.get('name', '')
             values[name] = value
 
-        return values, 32
+        return values, cursor - offset
 
     @staticmethod
     def read_uint(bytes_data, offset):

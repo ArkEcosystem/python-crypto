@@ -1,3 +1,7 @@
+import re
+
+import pytest
+
 from crypto.exceptions import InvalidUsernameException
 from crypto.transactions.builder.username_registration_builder import UsernameRegistrationBuilder
 
@@ -29,49 +33,34 @@ def test_it_accepts_valid_usernames():
     except InvalidUsernameException as e:
         raise Exception(f'Valid username threw an exception: {e}')
 
-def test_it_rejects_usernames_with_invalid_length():
-    for username, character_count in {'': 0, 'abcdefghijklmnopqrstu': 21}.items():
-        try:
-            UsernameRegistrationBuilder.is_valid_username(username)
-        except InvalidUsernameException as e:
-            assert str(e) == f'Username must be between 1 and 20 characters long. Got {character_count} characters.'
 
-def test_it_rejects_usernames_with_invalid_characters():
-    usernames = [
-        'John',
-        'john@doe',
-        'john doe',
-        'jöhn',
-    ]
+@pytest.mark.parametrize('username', ['', 'abcdefghijklmnopqrstu'])
+def test_it_rejects_usernames_with_invalid_length(username):
+    message = f'Username must be between 1 and 20 characters long. Got {len(username)} characters.'
 
-    for username in usernames:
-        try:
-            UsernameRegistrationBuilder.is_valid_username(username)
-        except InvalidUsernameException as e:
-            assert str(e) == 'Username can only contain lowercase letters, numbers and underscores'
+    with pytest.raises(InvalidUsernameException, match=re.escape(message)):
+        UsernameRegistrationBuilder.is_valid_username(username)
 
-def test_it_rejects_usernames_starting_or_ending_with_underscore():
-    usernames = [
-        '_john',
-        'john_',
-        '_john_',
-    ]
 
-    for username in usernames:
-        try:
-            UsernameRegistrationBuilder.is_valid_username(username)
-        except InvalidUsernameException as e:
-            assert str(e) == 'Username cannot start or end with an underscore'
+@pytest.mark.parametrize('username', ['John', 'john@doe', 'john doe', 'jöhn'])
+def test_it_rejects_usernames_with_invalid_characters(username):
+    message = 'Username can only contain lowercase letters, numbers and underscores.'
 
-def test_it_rejects_usernames_with_consecutive_underscores():
-    usernames = [
-        'john__doe',
-        'john___doe',
-        'john__doe__smith',
-    ]
+    with pytest.raises(InvalidUsernameException, match=re.escape(message)):
+        UsernameRegistrationBuilder.is_valid_username(username)
 
-    for username in usernames:
-        try:
-            UsernameRegistrationBuilder.is_valid_username(username)
-        except InvalidUsernameException as e:
-            assert str(e) == 'Username cannot contain consecutive underscores'
+
+@pytest.mark.parametrize('username', ['_john', 'john_', '_john_'])
+def test_it_rejects_usernames_starting_or_ending_with_underscore(username):
+    message = 'Username cannot start or end with an underscore.'
+
+    with pytest.raises(InvalidUsernameException, match=re.escape(message)):
+        UsernameRegistrationBuilder.is_valid_username(username)
+
+
+@pytest.mark.parametrize('username', ['john__doe', 'john___doe', 'john__doe__smith'])
+def test_it_rejects_usernames_with_consecutive_underscores(username):
+    message = 'Username cannot contain consecutive underscores.'
+
+    with pytest.raises(InvalidUsernameException, match=re.escape(message)):
+        UsernameRegistrationBuilder.is_valid_username(username)
