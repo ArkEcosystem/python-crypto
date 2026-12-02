@@ -87,4 +87,4 @@ class Address:
     @classmethod
     def validate(cls, address: str) -> bool:
         # Simple validation to check if the address starts with 0x and is 42 characters long
-        return re.search(r'^0x[a-fA-F0-9]{40}$', address) is not None
+        return re.fullmatch(r'0x[a-fA-F0-9]{40}', address) is not None
