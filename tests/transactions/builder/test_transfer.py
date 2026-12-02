@@ -98,8 +98,9 @@ def test_transfer_secondsig_transaction():
     assert transaction_dict['typeGroup'] == 1
     assert transaction_dict['typeGroup'] == TRANSACTION_TYPE_GROUP.CORE.value
 
-    transaction.schnorr_verify()  # if no exception is raised, it means the transaction is valid
-    transaction.schnorr_verify_second(PublicKey.from_passphrase('second top secret passphrase'))  # if no exception is raised, it means the transaction is valid
+    # if no exception is raised, it means the transaction is valid
+    transaction.schnorr_verify()
+    transaction.schnorr_verify_second(PublicKey.from_passphrase('second top secret passphrase'))
 
 
 def test_parse_signatures(transaction_type_0):

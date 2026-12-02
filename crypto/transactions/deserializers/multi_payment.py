@@ -25,7 +25,10 @@ class MultiPaymentDeserializer(BaseDeserializer):
             recipientId = hexlify(self.serialized)[recipient_start_index:recipient_start_index + 42]
             recipientId = b58encode_check(unhexlify(recipientId)).decode()
 
-            self.transaction.asset['payments'].append({'amount': amount, 'recipientId': recipientId})
+            self.transaction.asset['payments'].append({
+                'amount': amount,
+                'recipientId': recipientId,
+            })
 
             index += 21 + 8
 

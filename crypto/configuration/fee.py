@@ -22,5 +22,4 @@ def set_fee(transaction_type, value):
         transaction_type (int): transaction_type for which we wish to set a fee
         value (int): fee for a given transaction type
     """
-    global fees
     fees[transaction_type] = value

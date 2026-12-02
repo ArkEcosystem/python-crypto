@@ -37,7 +37,8 @@ class Message(object):
             bool: returns a boolean - true if verified, false if not
         """
         message = self.message if isinstance(self.message, bytes) else self.message.encode()
-        key = PublicKey.from_hex(self.publickey) if hasattr(self, 'publickey') else PublicKey.from_hex(self.publicKey)
+        public_key = self.publickey if hasattr(self, 'publickey') else self.publicKey
+        key = PublicKey.from_hex(public_key)
         signature = unhexlify(self.signature)
         is_verified = key.public_key.verify(signature, message)
         return is_verified
@@ -48,8 +49,9 @@ class Message(object):
         Returns:
             dict: dictionary consiting of public_key, signature and message
         """
+        public_key_name = 'publicKey' if hasattr(self, 'publicKey') else 'publickey'
         data = {
-            ('publicKey' if hasattr(self, 'publicKey') else 'publickey'): (self.publicKey if hasattr(self, 'publicKey') else self.publickey),
+            public_key_name: getattr(self, public_key_name),
             'signature': self.signature,
             'message': self.message,
         }

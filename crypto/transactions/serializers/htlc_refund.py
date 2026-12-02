@@ -8,5 +8,6 @@ class HtlcRefundSerializer(BaseSerializer):
     """
 
     def serialize(self):
-        self.bytes_data += unhexlify(self.transaction['asset']['refund']['lockTransactionId'].encode())
+        lock_transaction_id = self.transaction['asset']['refund']['lockTransactionId']
+        self.bytes_data += unhexlify(lock_transaction_id.encode())
         return self.bytes_data

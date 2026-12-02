@@ -6,23 +6,35 @@ class HtlcLock(BaseTransactionBuilder):
 
     transaction_type = TRANSACTION_HTLC_LOCK
 
-    def __init__(self, recipient_id, amount, secret_hash, expiration_type, expiration_value, vendorField=None, fee=None):
+    def __init__(
+        self,
+        recipient_id,
+        amount,
+        secret_hash,
+        expiration_type,
+        expiration_value,
+        vendorField=None,
+        fee=None,
+    ):
         """Create a timelock transaction
 
         Args:
             recipient_id (str): recipient identifier
             amount (int): amount of coins you want to transfer
-            secret_hash (str): a hash of the secret. The SAME hash must be used in the corresponding “claim” transaction
-            expiration_type (int): type of the expiration. Either block height or network epoch timestamp based
-            expiration_value (int): Expiration of transaction in seconds or height depending on expiration_type
+            secret_hash (str): a hash of the secret. The SAME hash must be used in the corresponding
+                “claim” transaction
+            expiration_type (int): type of the expiration. Either block height or network epoch
+                timestamp based
+            expiration_value (int): Expiration of transaction in seconds or height depending on
+                expiration_type
             vendorField (str): value for the vendor field aka smartbridge
             fee (int, optional): fee used for the transaction (default is already set)
         """
         super().__init__()
 
         self.transaction.recipientId = recipient_id
-        
-        if type(amount) == int and amount > 0:
+
+        if type(amount) is int and amount > 0:
             self.transaction.amount = amount
         else:
             raise ValueError('Amount is not valid')

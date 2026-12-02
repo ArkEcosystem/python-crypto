@@ -54,7 +54,11 @@ class Transaction(object):
         Returns:
             str:
         """
-        return sha256(self.to_bytes(skip_signature=False, skip_second_signature=False, skip_multi_signature=False)).hexdigest()
+        return sha256(self.to_bytes(
+            skip_signature=False,
+            skip_second_signature=False,
+            skip_multi_signature=False,
+        )).hexdigest()
 
     def to_dict(self):
         """Convert the transaction into a dictionary representation
@@ -108,10 +112,11 @@ class Transaction(object):
             self.signature = serialized[start_offset:signature_end_offset]
 
         second_signature_end_offset = signature_end_offset + (64 * 2)
-        if len(serialized) - signature_end_offset > 0 and (len(serialized) - signature_end_offset) % 64 == 0:
+        remaining_length = len(serialized) - signature_end_offset
+        if remaining_length > 0 and remaining_length % 64 == 0:
             self.signSignature = serialized[signature_end_offset:second_signature_end_offset]
 
-        if len(serialized) - second_signature_end_offset > 0 and (len(serialized) - signature_end_offset) % 65 == 0:
+        if len(serialized) - second_signature_end_offset > 0 and remaining_length % 65 == 0:
             multi_sig_part = serialized[signature_end_offset:]
             index = 0
             index_size = 2
@@ -138,7 +143,11 @@ class Transaction(object):
             str: Serialized string
         """
         data = self.to_dict()
-        return Serializer(data).serialize(skip_signature, skip_second_signature, skip_multi_signature)
+        return Serializer(data).serialize(
+            skip_signature,
+            skip_second_signature,
+            skip_multi_signature,
+        )
 
     def deserialize(self, serialized):
         """Perform AIP11 compliant deserialization.
@@ -155,7 +164,11 @@ class Transaction(object):
         """Verify the transaction. Method will raise an exception if invalid, if it's valid it will
         returns True
         """
-        is_valid = schnorr.b410_schnorr_verify(self.to_bytes(), self.senderPublicKey, self.signature)
+        is_valid = schnorr.b410_schnorr_verify(
+            self.to_bytes(),
+            self.senderPublicKey,
+            self.signature,
+        )
 
         if not is_valid:
             raise ArkInvalidTransaction('Transaction could not be verified')
@@ -166,16 +179,24 @@ class Transaction(object):
         """Verify the transaction. Method will raise an exception if invalid, if it's valid it will
         returns True
         """
-        is_valid = schnorr.b410_schnorr_verify(self.to_bytes(False, True), secondPublicKey, self.signSignature)
-        
+        is_valid = schnorr.b410_schnorr_verify(
+            self.to_bytes(False, True),
+            secondPublicKey,
+            self.signSignature,
+        )
+
         if not is_valid:
             raise ArkInvalidTransaction('Transaction could not be verified')
-    
+
     def verify_schnorr_multisig(self):
-        """Verify the multisignatures transaction. Method will raise an exception if invalid, it will
-        returns True
+        """Verify the multisignatures transaction. Method will raise an exception if invalid, if
+        it's valid it will returns True
         """
-        is_valid = schnorr.b410_schnorr_verify(self.to_bytes(True, True, False), self.senderPublicKey, self.signature)
+        is_valid = schnorr.b410_schnorr_verify(
+            self.to_bytes(True, True, False),
+            self.senderPublicKey,
+            self.signature,
+        )
 
         if not is_valid:
             raise ArkInvalidTransaction('Transaction could not be verified')
@@ -205,7 +226,13 @@ class Transaction(object):
 
         return bytes_data
 
-    def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
+    def _handle_signature(
+        self,
+        bytes_data,
+        skip_signature,
+        skip_second_signature,
+        skip_multi_signature,
+    ):
         """Internal method, used to handle the signature
 
         Args:
