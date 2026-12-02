@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from crypto.utils.message import Message
 
 
@@ -30,3 +32,8 @@ def test_to_json(message):
     assert data['signature'] == message['camelCase_pk']['signature']
     assert data['publicKey'] == message['camelCase_pk']['publicKey']
     assert data['message'] == message['camelCase_pk']['message']
+
+
+def test_invalid_keyword_argument(message):
+    with pytest.raises(TypeError, match='Invalid keyword argument foo'):
+        Message(foo='bar', **message['camelCase_pk'])

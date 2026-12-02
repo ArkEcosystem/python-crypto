@@ -1,14 +1,6 @@
 import json
-from binascii import unhexlify
 from hashlib import sha256
 
-from binary.hex.writer import write_high
-from binary.unsigned_integer.writer import write_bit8
-
-from crypto.constants import (
-    TRANSACTION_DELEGATE_REGISTRATION, TRANSACTION_MULTI_SIGNATURE_REGISTRATION,
-    TRANSACTION_SECOND_SIGNATURE_REGISTRATION, TRANSACTION_VOTE
-)
 from crypto.exceptions import ArkInvalidTransaction
 from crypto.schnorr import schnorr
 from crypto.transactions.deserializer import Deserializer
@@ -104,7 +96,7 @@ class Transaction(object):
 
         signature_end_offset = start_offset + (64 * 2)
 
-        if len(serialized) - signature_end_offset % 65 != 0:
+        if len(serialized) >= signature_end_offset:
             self.signature = serialized[start_offset:signature_end_offset]
 
         second_signature_end_offset = signature_end_offset + (64 * 2)
@@ -167,10 +159,12 @@ class Transaction(object):
         returns True
         """
         is_valid = schnorr.b410_schnorr_verify(self.to_bytes(False, True), secondPublicKey, self.signSignature)
-        
+
         if not is_valid:
             raise ArkInvalidTransaction('Transaction could not be verified')
-    
+
+        return is_valid
+
     def verify_schnorr_multisig(self):
         """Verify the multisignatures transaction. Method will raise an exception if invalid, it will
         returns True
@@ -181,46 +175,3 @@ class Transaction(object):
             raise ArkInvalidTransaction('Transaction could not be verified')
 
         return is_valid
-
-    def _handle_transaction_type(self, bytes_data):
-        """Handled each transaction type differently
-
-        Args:
-            bytes_data (bytes): input the bytes data to which you want to append new bytes
-
-        Raises:
-            NotImplementedError: raised only if the child transaction doesn't implement this
-            required method
-        """
-        if self.type == TRANSACTION_SECOND_SIGNATURE_REGISTRATION:
-            public_key = self.asset['signature']['publicKey']
-            bytes_data += unhexlify(public_key)
-        elif self.type == TRANSACTION_DELEGATE_REGISTRATION:
-            bytes_data += self.asset['delegate']['username'].encode()
-        elif self.type == TRANSACTION_VOTE:
-            bytes_data += ''.join(self.asset['votes']).encode()
-        elif self.type == TRANSACTION_MULTI_SIGNATURE_REGISTRATION:
-            bytes_data += write_bit8(self.asset['multiSignature']['min'])
-            bytes_data += ''.join(self.asset['multiSignature']['publicKeys']).encode()
-
-        return bytes_data
-
-    def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
-        """Internal method, used to handle the signature
-
-        Args:
-            bytes_data (bytes): input the bytes data to which you want to append new bytes from
-            signature
-            skip_signature (bool): whether you want to skip it or not
-            skip_second_signature (bool): whether you want to skip it or not
-
-        Returns:
-            bytes: bytes string
-        """
-        if not skip_signature and self.signature:
-            bytes_data += write_high(self.signature)
-        if not skip_second_signature and self.signSignature:
-            bytes_data += write_high(self.signSignature)
-        if not skip_multi_signature and self.signatures:
-            bytes_data += write_high(self.signatures)
-        return bytes_data

@@ -38,11 +38,10 @@ class Deserializer(object):
 
         vendor_field_length = read_bit8(self.serialized, offset=58)
         if vendor_field_length > 0:
-            vendor_field_offset = (58 + 8) * 2
-            vendorField_take = vendor_field_length * 2
+            vendor_field_offset = 59
             transaction.vendorFieldHex = hexlify(
-                self.serialized
-            )[vendor_field_offset:vendorField_take]
+                self.serialized[vendor_field_offset:vendor_field_offset + vendor_field_length]
+            )
 
         asset_offset = (58 + 1) * 2 + vendor_field_length * 2
 
@@ -68,17 +67,13 @@ class Deserializer(object):
         """
         deserializer_name = TRANSACTION_TYPES[transaction.type]
         module = import_module('crypto.transactions.deserializers.{}'.format(deserializer_name))
-        for attr in dir(module):
-            # If attr name is `BaseDeserializer`, skip it as it's a class and also has a
-            # subclass of BaseDeserializer
-            if attr == 'BaseDeserializer':
-                continue
-
-            attribute = getattr(module, attr)
-            if inspect.isclass(attribute) and issubclass(attribute, BaseDeserializer):
-                # this attribute is actually a specific deserializer that we want to use
-                deserializer = attribute
-                break
+        # Use the module's subclass of BaseDeserializer, which the module also imports
+        deserializer = [
+            attribute for attribute in vars(module).values()
+            if inspect.isclass(attribute)
+            and issubclass(attribute, BaseDeserializer)
+            and attribute is not BaseDeserializer
+        ][0]
         return deserializer(self.serialized, asset_offset, transaction).deserialize()
 
     def _handle_version_two(self, transaction):

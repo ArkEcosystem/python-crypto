@@ -41,13 +41,13 @@ class Serializer(object):
         bytes_data += write_bit64(self.transaction.get('fee'))
 
         if self.transaction.get('vendorField'):
-            vendorFieldLength = len(self.transaction.get('vendorField'))
-            bytes_data += write_bit8(vendorFieldLength)
-            bytes_data += self.transaction['vendorField'].encode()
+            vendor_field = self.transaction['vendorField'].encode()
+            bytes_data += write_bit8(len(vendor_field))
+            bytes_data += vendor_field
         elif self.transaction.get('vendorFieldHex'):
-            vendorField_hex_length = len(self.transaction['vendorFieldHex'])
-            bytes_data += write_bit8(vendorField_hex_length / 2)
-            bytes_data += self.transaction['vendorFieldHex']
+            vendor_field = unhexlify(self.transaction['vendorFieldHex'])
+            bytes_data += write_bit8(len(vendor_field))
+            bytes_data += vendor_field
         else:
             bytes_data += write_bit8(0x00)
         bytes_data = self._handle_transaction_type(bytes_data)
@@ -67,17 +67,13 @@ class Serializer(object):
         serializer_name = TRANSACTION_TYPES[self.transaction['type']]
 
         module = import_module('crypto.transactions.serializers.{}'.format(serializer_name))
-        for attr in dir(module):
-            # If attr name is `BaseSerializer`, skip it as it's a class and also has a
-            # subclass of BaseSerializer
-            if attr == 'BaseSerializer':
-                continue
-
-            attribute = getattr(module, attr)
-            if inspect.isclass(attribute) and issubclass(attribute, BaseSerializer):
-                # this attribute is actually a specific serializer that we want to use
-                serializer = attribute
-                break
+        # Use the module's subclass of BaseSerializer, which the module also imports
+        serializer = [
+            attribute for attribute in vars(module).values()
+            if inspect.isclass(attribute)
+            and issubclass(attribute, BaseSerializer)
+            and attribute is not BaseSerializer
+        ][0]
         return serializer(self.transaction, bytes_data).serialize()
 
     def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
