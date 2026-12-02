@@ -222,10 +222,11 @@ class AbiEncoder(AbiBase):
         }
 
     def encode_string(self, value):
-        hex_value = binascii.hexlify(value.encode('utf-8')).decode()
-        length_hex = '{:064x}'.format(len(value))
+        value_bytes = value.encode('utf-8')
+        hex_value = binascii.hexlify(value_bytes).decode()
+        length_hex = '{:064x}'.format(len(value_bytes))
         value_padded = hex_value
-        padding = (32 - (len(value) % 32)) % 32
+        padding = (32 - (len(value_bytes) % 32)) % 32
         if padding > 0:
             value_padded += '00' * padding
         return {
@@ -237,8 +238,13 @@ class AbiEncoder(AbiBase):
         dynamic = False
         prepared_params = []
         for index, component in enumerate(param['components']):
-            key = index if isinstance(value, list) else component.get('name')
-            if key not in value:
+            if isinstance(value, list):
+                key = index
+                missing = index >= len(value)
+            else:
+                key = component.get('name')
+                missing = key not in value
+            if missing:
                 raise Exception('Tuple value missing component: ' + component.get('name', ''))
             prepared_param = self.prepare_param(component, value[key])
             if prepared_param['dynamic']:
