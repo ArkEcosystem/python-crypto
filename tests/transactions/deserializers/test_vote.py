@@ -1,4 +1,5 @@
 from crypto.transactions.deserializer import Deserializer
+from crypto.transactions.serializer import Serializer
 
 
 def test_vote_deserializer():
@@ -21,3 +22,17 @@ def test_vote_deserializer():
     assert actual.asset['votes'] == ['+022cca9529ec97a772156c152a00aad155ee6708243e65c9d211a589cb5d43234d']  # noqa
 
     actual.verify_schnorr()
+
+
+def test_unvote_deserializer(transaction_type_3):
+    transaction = dict(transaction_type_3)
+    transaction['asset'] = {
+        'votes': ['-022cca9529ec97a772156c152a00aad155ee6708243e65c9d211a589cb5d43234d']
+    }
+    del transaction['signature']
+    serialized = Serializer(transaction).serialize()
+
+    actual = Deserializer(serialized).deserialize()
+
+    assert actual.asset['votes'] == ['-022cca9529ec97a772156c152a00aad155ee6708243e65c9d211a589cb5d43234d']  # noqa
+    assert actual.signature is None

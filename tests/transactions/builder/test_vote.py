@@ -48,3 +48,19 @@ def test_vote_transaction_custom_fee():
     assert transaction_dict['fee'] == 5
 
     transaction.schnorr_verify()  # if no exception is raised, it means the transaction is valid
+
+
+def test_unvote_transaction():
+    """Test if an unvote transaction gets built
+    """
+    vote = '-034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192'
+
+    transaction = Vote(vote)
+    transaction.set_nonce(1)
+    transaction.schnorr_sign('testing')
+    transaction_dict = transaction.to_dict()
+
+    assert transaction_dict['asset']['votes'] == [vote]
+    assert transaction_dict['type'] is TRANSACTION_VOTE
+
+    transaction.schnorr_verify()  # if no exception is raised, it means the transaction is valid
