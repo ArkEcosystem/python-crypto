@@ -59,7 +59,7 @@ class Message(object):
             message = message.encode()
 
         if not isinstance(passphrase, str):
-            passphrase = passphrase.hex()
+            passphrase = passphrase.decode()
 
         private_key = PrivateKey.from_passphrase(passphrase)
         public_key = private_key.public_key
