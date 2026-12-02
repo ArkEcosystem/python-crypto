@@ -7,7 +7,6 @@ from crypto.identity.private_key import PrivateKey
 from crypto.identity.public_key import PublicKey
 from crypto.schnorr import schnorr
 from crypto.transactions.transaction import Transaction
-from crypto.utils.message import Message
 
 
 class BaseTransactionBuilder(object):
@@ -49,7 +48,7 @@ class BaseTransactionBuilder(object):
         """
         msg = hashlib.sha256(self.transaction.to_bytes(False, True, False)).digest()
         secret = unhexlify(PrivateKey.from_passphrase(passphrase).to_hex())
-        self.transaction.signSignature = hexlify(schnorr.bcrypto410_sign(msg, secret))   
+        self.transaction.signSignature = hexlify(schnorr.bcrypto410_sign(msg, secret))
         self.transaction.id = self.transaction.get_id()
 
     def multi_sign(self, passphrase, index):
@@ -67,7 +66,7 @@ class BaseTransactionBuilder(object):
 
     def schnorr_verify(self):
         return self.transaction.verify_schnorr()
-    
+
     def schnorr_verify_second(self, secondPublicKey):
         return self.transaction.verify_schnorr_secondsig(secondPublicKey)
 
@@ -84,15 +83,22 @@ class BaseTransactionBuilder(object):
         self.transaction.senderPublicKey = public_key
 
     def set_expiration(self, expiration):
-        if type(expiration) == int:
+        if type(expiration) is int:
             self.transaction.expiration = expiration
         else:
-            types = {HTLC_LOCK_EXPIRATION_TYPE.EPOCH_TIMESTAMP: 1, HTLC_LOCK_EXPIRATION_TYPE.BLOCK_HEIGHT: 2}
+            types = {
+                HTLC_LOCK_EXPIRATION_TYPE.EPOCH_TIMESTAMP: 1,
+                HTLC_LOCK_EXPIRATION_TYPE.BLOCK_HEIGHT: 2,
+            }
             self.transaction.expiration = types[expiration]
 
     def set_type_group(self, type_group):
-        if type(type_group) == int:
+        if type(type_group) is int:
             self.transaction.typeGroup = type_group
         else:
-            types = {TRANSACTION_TYPE_GROUP.TEST: 0, TRANSACTION_TYPE_GROUP.CORE: 1, TRANSACTION_TYPE_GROUP.RESERVED: 1000}
+            types = {
+                TRANSACTION_TYPE_GROUP.TEST: 0,
+                TRANSACTION_TYPE_GROUP.CORE: 1,
+                TRANSACTION_TYPE_GROUP.RESERVED: 1000,
+            }
             self.transaction.typeGroup = types[type_group]

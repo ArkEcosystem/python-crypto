@@ -2,7 +2,7 @@ from binascii import hexlify, unhexlify
 
 from base58 import b58encode_check
 
-from binary.unsigned_integer.reader import read_bit8, read_bit32, read_bit64
+from binary.unsigned_integer.reader import read_bit32, read_bit64, read_bit8
 
 from crypto.transactions.deserializers.base import BaseDeserializer
 
@@ -14,7 +14,8 @@ class HtlcLockDeserializer(BaseDeserializer):
 
         self.transaction.amount = read_bit64(self.serialized, offset=starting_position)
 
-        secret_hash = hexlify(self.serialized)[(starting_position + 8) * 2:(starting_position + 8 + 32) * 2]
+        secret_hash_start_index = (starting_position + 8) * 2
+        secret_hash = hexlify(self.serialized)[secret_hash_start_index:secret_hash_start_index + 64]
 
         expiration_type = read_bit8(self.serialized, offset=99)
 

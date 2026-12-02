@@ -27,7 +27,9 @@ class MultiSignatureRegistrationDeserializer(BaseDeserializer):
             public_key = hexlify(self.serialized)[index_start:index_start + 66].decode()
             self.transaction.asset['multiSignature']['publicKeys'].append(public_key)
 
-        self.transaction.signatures = [] if self.transaction.signatures is None else self.transaction.signatures
+        self.transaction.signatures = (
+            [] if self.transaction.signatures is None else self.transaction.signatures
+        )
 
         self.transaction.parse_signatures(
             hexlify(self.serialized).decode(),

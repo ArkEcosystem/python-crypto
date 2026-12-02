@@ -3,7 +3,7 @@ from binascii import hexlify, unhexlify
 from base58 import b58decode_check
 
 from binary.hex.writer import write_high
-from binary.unsigned_integer.writer import write_bit8, write_bit32, write_bit64
+from binary.unsigned_integer.writer import write_bit32, write_bit64, write_bit8
 
 from crypto.transactions.serializers.base import BaseSerializer
 

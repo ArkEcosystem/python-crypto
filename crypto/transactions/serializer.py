@@ -3,7 +3,7 @@ from binascii import hexlify, unhexlify
 from importlib import import_module
 
 from binary.hex.writer import write_high
-from binary.unsigned_integer.writer import write_bit8, write_bit16, write_bit32, write_bit64
+from binary.unsigned_integer.writer import write_bit16, write_bit32, write_bit64, write_bit8
 
 from crypto.configuration.network import get_network
 from crypto.constants import TRANSACTION_TYPES
@@ -20,7 +20,13 @@ class Serializer(object):
             raise ArkSerializerException('No transaction data provided')
         self.transaction = transaction
 
-    def serialize(self, skip_signature=True, skip_second_signature=True, skip_multi_signature=True, raw=False):
+    def serialize(
+        self,
+        skip_signature=True,
+        skip_second_signature=True,
+        skip_multi_signature=True,
+        raw=False,
+    ):
         """Perform AIP11 compliant serialization
 
         Returns:
@@ -51,7 +57,12 @@ class Serializer(object):
         else:
             bytes_data += write_bit8(0x00)
         bytes_data = self._handle_transaction_type(bytes_data)
-        bytes_data = self._handle_signature(bytes_data, skip_signature, skip_second_signature, skip_multi_signature)
+        bytes_data = self._handle_signature(
+            bytes_data,
+            skip_signature,
+            skip_second_signature,
+            skip_multi_signature,
+        )
 
         return bytes_data if raw else hexlify(bytes_data).decode()
 
@@ -76,7 +87,13 @@ class Serializer(object):
         ][0]
         return serializer(self.transaction, bytes_data).serialize()
 
-    def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
+    def _handle_signature(
+        self,
+        bytes_data,
+        skip_signature,
+        skip_second_signature,
+        skip_multi_signature,
+    ):
         """Serialize signature data of the transaction
 
         Args:

@@ -1,4 +1,5 @@
 from hashlib import sha256
+
 import pytest
 
 from crypto.configuration.network import set_network
@@ -117,12 +118,12 @@ def test_htlc_lock_transaction_custom_fee():
 
 
 def _generate_secret_hash():
-  secret = "super secret code that must be unique and entirely random"
+    secret = 'super secret code that must be unique and entirely random'
 
-  # secret code is a key ingredient used to unlock the htlc lock. To generate an unlock code one
-  # must "hexify" it: `unlock_secret = hexlify(secret_h.encode()).decode()``
-  secret_code = sha256(secret.encode()).hexdigest()[:32]
+    # secret code is a key ingredient used to unlock the htlc lock. To generate an unlock code one
+    # must "hexify" it: `unlock_secret = hexlify(secret_h.encode()).decode()``
+    secret_code = sha256(secret.encode()).hexdigest()[:32]
 
-  # secret_hash is the hashed secret code
-  secret_hash = sha256(secret_code.encode()).hexdigest()
-  return secret_hash
+    # secret_hash is the hashed secret code
+    secret_hash = sha256(secret_code.encode()).hexdigest()
+    return secret_hash

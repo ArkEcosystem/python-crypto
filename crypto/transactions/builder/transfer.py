@@ -19,7 +19,7 @@ class Transfer(BaseTransactionBuilder):
 
         self.transaction.recipientId = recipientId
 
-        if type(amount) == int and amount > 0:
+        if type(amount) is int and amount > 0:
             self.transaction.amount = amount
         else:
             raise ValueError('Amount is not valid')

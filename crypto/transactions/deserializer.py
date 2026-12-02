@@ -3,7 +3,7 @@ from binascii import hexlify, unhexlify
 from hashlib import sha256
 from importlib import import_module
 
-from binary.unsigned_integer.reader import read_bit8, read_bit16, read_bit32, read_bit64
+from binary.unsigned_integer.reader import read_bit16, read_bit32, read_bit64, read_bit8
 
 from crypto.constants import TRANSACTION_TYPES
 from crypto.transactions.deserializers.base import BaseDeserializer
