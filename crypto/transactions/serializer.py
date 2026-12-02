@@ -41,13 +41,13 @@ class Serializer(object):
         bytes_data += write_bit64(self.transaction.get('fee'))
 
         if self.transaction.get('vendorField'):
-            vendorFieldLength = len(self.transaction.get('vendorField'))
-            bytes_data += write_bit8(vendorFieldLength)
-            bytes_data += self.transaction['vendorField'].encode()
+            vendor_field = self.transaction['vendorField'].encode()
+            bytes_data += write_bit8(len(vendor_field))
+            bytes_data += vendor_field
         elif self.transaction.get('vendorFieldHex'):
-            vendorField_hex_length = len(self.transaction['vendorFieldHex'])
-            bytes_data += write_bit8(vendorField_hex_length / 2)
-            bytes_data += self.transaction['vendorFieldHex']
+            vendor_field = unhexlify(self.transaction['vendorFieldHex'])
+            bytes_data += write_bit8(len(vendor_field))
+            bytes_data += vendor_field
         else:
             bytes_data += write_bit8(0x00)
         bytes_data = self._handle_transaction_type(bytes_data)

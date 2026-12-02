@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Fixed
+
+- Deserialize the vendor field into `vendorFieldHex`, which also fixes the id of transactions with a vendor field
+- Serialize transactions that only have a `vendorFieldHex`
+- Write the vendor field length in bytes, so non-ASCII vendor fields serialize correctly
+
 ## 2.0.0 - 2021-09-21
 
 ## Fixed

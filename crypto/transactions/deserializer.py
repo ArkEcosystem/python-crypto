@@ -38,11 +38,10 @@ class Deserializer(object):
 
         vendor_field_length = read_bit8(self.serialized, offset=58)
         if vendor_field_length > 0:
-            vendor_field_offset = (58 + 8) * 2
-            vendorField_take = vendor_field_length * 2
+            vendor_field_offset = 59
             transaction.vendorFieldHex = hexlify(
-                self.serialized
-            )[vendor_field_offset:vendorField_take]
+                self.serialized[vendor_field_offset:vendor_field_offset + vendor_field_length]
+            )
 
         asset_offset = (58 + 1) * 2 + vendor_field_length * 2
 
