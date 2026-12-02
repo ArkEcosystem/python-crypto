@@ -14,10 +14,7 @@ class AbiEncoder(AbiBase):
         return self.encode_function_data(parameters)
 
     def encode_function_call_hex(self, function_name, args=[]):
-        result = self.encode_function_call(function_name, args)
-        if not result.startswith('0x'):
-            return '0x' + result
-        return result
+        return self.encode_function_call(function_name, args)
 
     def encode_function_data(self, parameters):
         args = parameters.get('args', [])
@@ -52,8 +49,6 @@ class AbiEncoder(AbiBase):
                 raise Exception('Function name is not provided and ABI has multiple functions')
         else:
             abi_item = self.get_abi_item(abi, function_name, params.get('args', []))
-            if not abi_item:
-                raise Exception('Function not found in ABI: ' + function_name)
 
         signature = self.to_function_selector(abi_item)
         return abi_item, signature
@@ -128,11 +123,10 @@ class AbiEncoder(AbiBase):
                     'dynamic': True,
                     'encoded': '0x' + length_hex + data[2:],
                 }
-            if dynamic_child:
-                return {
-                    'dynamic': True,
-                    'encoded': data,
-                }
+            return {
+                'dynamic': True,
+                'encoded': data,
+            }
         encoded = ''.join([p['encoded'][2:] for p in prepared_params])
         return {
             'dynamic': False,
