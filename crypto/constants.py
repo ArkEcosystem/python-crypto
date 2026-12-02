@@ -52,7 +52,7 @@ class TRANSACTION_TYPE_GROUP(Enum):
 
 class HTLC_LOCK_EXPIRATION_TYPE(Enum):
     def __str__(self):
-        return int(self.value)
+        return str(self.value)
 
     EPOCH_TIMESTAMP = 1
     BLOCK_HEIGHT = 2

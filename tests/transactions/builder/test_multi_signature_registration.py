@@ -44,3 +44,12 @@ def test_multi_signature_registration_transaction():
 
     # if no exception is raised, it means the transaction is valid
     transaction.schnorr_verify_multisig()
+
+
+def test_multi_signature_registration_transaction_custom_fee():
+    """Test if a multi signature registration transaction gets built with a custom fee
+    """
+    transaction = MultiSignatureRegistration(fee=5)
+
+    assert transaction.to_dict()['fee'] == 5
+    assert transaction.to_dict()['asset'] == {'multiSignature': {'min': None, 'publicKeys': []}}

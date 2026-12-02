@@ -33,3 +33,11 @@ def test_set_custom_network():
     assert result['wif'] == 130
     assert result['epoch'] == epoch_time
     set_network(Devnet)  # set back to devnet so other tests don't fail
+
+
+def test_get_network_defaults_to_devnet(monkeypatch):
+    monkeypatch.setattr('crypto.configuration.network.network', {})
+    result = get_network()
+    assert result['version'] == Devnet.version
+    assert result['wif'] == Devnet.wif
+    assert result['epoch'] == Devnet.epoch
