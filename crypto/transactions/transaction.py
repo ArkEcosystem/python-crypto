@@ -104,7 +104,7 @@ class Transaction(object):
 
         signature_end_offset = start_offset + (64 * 2)
 
-        if len(serialized) - signature_end_offset % 65 != 0:
+        if len(serialized) >= signature_end_offset:
             self.signature = serialized[start_offset:signature_end_offset]
 
         second_signature_end_offset = signature_end_offset + (64 * 2)
@@ -167,10 +167,12 @@ class Transaction(object):
         returns True
         """
         is_valid = schnorr.b410_schnorr_verify(self.to_bytes(False, True), secondPublicKey, self.signSignature)
-        
+
         if not is_valid:
             raise ArkInvalidTransaction('Transaction could not be verified')
-    
+
+        return is_valid
+
     def verify_schnorr_multisig(self):
         """Verify the multisignatures transaction. Method will raise an exception if invalid, it will
         returns True

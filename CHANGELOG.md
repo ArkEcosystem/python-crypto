@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Deserialize the vendor field into `vendorFieldHex`, which also fixes the id of transactions with a vendor field
 - Serialize transactions that only have a `vendorFieldHex`
 - Write the vendor field length in bytes, so non-ASCII vendor fields serialize correctly
+- `str()` of `HTLC_LOCK_EXPIRATION_TYPE` values no longer raises a `TypeError`
+- `verify_schnorr_secondsig` returns `True` when valid, like the other verify methods
+- Deserializing an unsigned transaction leaves `signature` unset instead of an empty string
+
+### Fixed
+
+- Deserialize the vendor field into `vendorFieldHex`, which also fixes the id of transactions with a vendor field
+- Serialize transactions that only have a `vendorFieldHex`
+- Write the vendor field length in bytes, so non-ASCII vendor fields serialize correctly
 
 ## 2.0.0 - 2021-09-21
 
