@@ -1,16 +1,13 @@
 name: Publish
 
 on:
-  workflow_dispatch:
-
   push:
     branches:
       - "master"
 
 jobs:
   pypi:
-    # workflow_dispatch can target any branch, so the ref check keeps releases to master
-    if: github.ref == 'refs/heads/master' && (startsWith(github.event.head_commit.message, 'release:') || github.event_name == 'workflow_dispatch')
+    if: startsWith(github.event.head_commit.message, 'release:')
     runs-on: ubuntu-latest
     environment: pypi
 
