@@ -1,0 +1,32 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - "master"
+
+jobs:
+  pypi:
+    # workflow_dispatch can target any branch, so the ref check keeps releases to master
+    if: github.ref == 'refs/heads/master' && (startsWith(github.event.head_commit.message, 'release:') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: pypi
+
+    permissions:
+      id-token: write # OIDC trusted publishing
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: build package
+        run: |
+          python3 -m pip install build
+          python3 -m build
+      - name: publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
