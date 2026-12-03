@@ -21,9 +21,11 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+
       - name: build package
         run: |
           python3 -m pip install build
           python3 -m build
+
       - name: publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
