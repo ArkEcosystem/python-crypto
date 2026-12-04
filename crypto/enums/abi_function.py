@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class AbiFunction(Enum):
     VOTE = 'vote'
     UNVOTE = 'unvote'

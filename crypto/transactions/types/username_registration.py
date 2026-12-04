@@ -1,8 +1,8 @@
-from typing import Optional
+from crypto.enums.abi_function import AbiFunction
 from crypto.enums.contract_abi_type import ContractAbiType
 from crypto.transactions.types.abstract_transaction import AbstractTransaction
 from crypto.utils.abi_encoder import AbiEncoder
-from crypto.enums.abi_function import AbiFunction
+
 
 class UsernameRegistration(AbstractTransaction):
     def __init__(self, data: dict):
@@ -18,4 +18,7 @@ class UsernameRegistration(AbstractTransaction):
 
         encoder = AbiEncoder(ContractAbiType.USERNAMES)
 
-        return encoder.encode_function_call(AbiFunction.USERNAME_REGISTRATION.value, [self.data['username']])
+        return encoder.encode_function_call(
+            AbiFunction.USERNAME_REGISTRATION.value,
+            [self.data['username']],
+        )

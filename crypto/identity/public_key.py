@@ -2,6 +2,7 @@ from coincurve import PublicKey as PubKey
 
 from crypto.identity.private_key import PrivateKey
 
+
 class PublicKey(object):
     public_key: str
 

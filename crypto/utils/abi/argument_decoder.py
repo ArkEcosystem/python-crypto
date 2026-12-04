@@ -1,5 +1,7 @@
 import binascii
+
 from crypto.utils.abi_decoder import AbiDecoder
+
 
 class ArgumentDecoder:
     def __init__(self, hex_string: str):

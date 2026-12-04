@@ -1,6 +1,6 @@
+from crypto.enums.abi_function import AbiFunction
 from crypto.transactions.types.abstract_transaction import AbstractTransaction
 from crypto.utils.abi_encoder import AbiEncoder
-from crypto.enums.abi_function import AbiFunction
 
 
 class ValidatorRegistration(AbstractTransaction):

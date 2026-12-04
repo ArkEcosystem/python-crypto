@@ -1,16 +1,17 @@
 from crypto.transactions.builder.unvote_builder import UnvoteBuilder
 
+
 def test_unvote_transaction(passphrase, load_transaction_fixture):
     fixture = load_transaction_fixture('transactions/unvote')
 
     builder = (
         UnvoteBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .to(fixture['data']['to'])
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .to(fixture['data']['to'])
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(fixture['data']['gasPrice'])
@@ -26,16 +27,17 @@ def test_unvote_transaction(passphrase, load_transaction_fixture):
     assert builder.transaction.data['hash'] == fixture['data']['hash']
     assert builder.verify()
 
+
 def test_unvote_transaction_with_default_to(passphrase, load_transaction_fixture):
     fixture = load_transaction_fixture('transactions/unvote')
 
     builder = (
         UnvoteBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(fixture['data']['gasPrice'])

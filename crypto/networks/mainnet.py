@@ -1,5 +1,6 @@
 from crypto.networks.abstract_network import AbstractNetwork
 
+
 class Mainnet(AbstractNetwork):
     def chain_id(self):
         return 11811

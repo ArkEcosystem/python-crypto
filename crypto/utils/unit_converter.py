@@ -7,6 +7,7 @@ from typing import Union
 # increase the precision to 78 to avoid rounding errors when working with big numbers.
 getcontext().prec = 78
 
+
 class UnitConverter:
     WEI_MULTIPLIER = '1'
     GWEI_MULTIPLIER = '1000000000'  # 1e9
@@ -50,16 +51,19 @@ class UnitConverter:
         converted_value = format(converted_value.normalize(), 'f')
 
         if suffix is not None:
-            return f"{converted_value} {suffix}"
+            return f'{converted_value} {suffix}'
 
         return str(converted_value)
 
     @staticmethod
     def gwei_to_ark(value: Union[float, int, str, Decimal], suffix=None):
-        converted_value = UnitConverter.format_units(UnitConverter.parse_units(value, 'gwei'), 'ark')
+        converted_value = UnitConverter.format_units(
+            UnitConverter.parse_units(value, 'gwei'),
+            'ark',
+        )
         converted_value = format(converted_value.normalize(), 'f')
 
         if suffix is not None:
-            return f"{converted_value} {suffix}"
+            return f'{converted_value} {suffix}'
 
         return str(converted_value)

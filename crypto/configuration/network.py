@@ -1,6 +1,7 @@
 from crypto.networks.abstract_network import AbstractNetwork
 from crypto.networks.testnet import Testnet
 
+
 class Network:
     _network: AbstractNetwork
 
@@ -22,5 +23,6 @@ class Network:
             AbstractNetwork: network settings (default network is testnet)
         """
         return cls._network
+
 
 Network.set_network(Testnet())

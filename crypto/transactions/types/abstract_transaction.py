@@ -1,7 +1,6 @@
 import json
 from typing import Optional
 
-from crypto.configuration.network import Network
 from crypto.enums.contract_abi_type import ContractAbiType
 from crypto.identity.address import Address
 from crypto.identity.private_key import PrivateKey
@@ -10,6 +9,7 @@ from crypto.utils.transaction_utils import TransactionUtils
 
 # 0x8f ‖ "MAINSAIL_LSS_V1"
 LEGACY_SECOND_SIGNATURE_DOMAIN = '8f4d41494e5341494c5f4c53535f5631'
+
 
 class AbstractTransaction:
     def __init__(self, data: dict):
@@ -96,7 +96,10 @@ class AbstractTransaction:
         return None
 
     @staticmethod
-    def _decode_payload(data: dict, abi_type: ContractAbiType = ContractAbiType.CONSENSUS) -> Optional[dict]:
+    def _decode_payload(
+        data: dict,
+        abi_type: ContractAbiType = ContractAbiType.CONSENSUS,
+    ) -> Optional[dict]:
         from crypto.transactions.deserializer import Deserializer
 
         return Deserializer.decode_payload(data, abi_type)

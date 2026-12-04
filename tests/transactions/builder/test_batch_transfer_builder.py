@@ -21,14 +21,14 @@ def test_it_should_sign_it_with_a_passphrase(passphrase, load_transaction_fixtur
 
     builder = (
         BatchTransferBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .token_address(TOKEN_ADDRESS)
-            .add_recipient(RECIPIENT_A, 100000)
-            .add_recipient(RECIPIENT_B, 200000)
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .token_address(TOKEN_ADDRESS)
+        .add_recipient(RECIPIENT_A, 100000)
+        .add_recipient(RECIPIENT_B, 200000)
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(fixture['data']['gasPrice'])
@@ -51,13 +51,13 @@ def test_it_should_handle_single_recipient(passphrase, load_transaction_fixture)
 
     builder = (
         BatchTransferBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .token_address(TOKEN_ADDRESS)
-            .add_recipient(RECIPIENT_A, 100000)
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .token_address(TOKEN_ADDRESS)
+        .add_recipient(RECIPIENT_A, 100000)
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['data'].startswith('4885b254')
@@ -70,13 +70,13 @@ def test_it_should_encode_large_amounts(passphrase, load_transaction_fixture):
 
     builder = (
         BatchTransferBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .token_address(TOKEN_ADDRESS)
-            .add_recipient(RECIPIENT_A, 1000000000000000000000)
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .token_address(TOKEN_ADDRESS)
+        .add_recipient(RECIPIENT_A, 1000000000000000000000)
+        .sign(passphrase)
     )
 
     assert builder.verify()
@@ -85,11 +85,11 @@ def test_it_should_encode_large_amounts(passphrase, load_transaction_fixture):
 def test_it_should_throw_when_signing_with_no_recipients(passphrase):
     builder = (
         BatchTransferBuilder
-            .new()
-            .gas_price('5000000000')
-            .gas_limit('21000')
-            .nonce('1')
-            .token_address(TOKEN_ADDRESS)
+        .new()
+        .gas_price('5000000000')
+        .gas_limit('21000')
+        .nonce('1')
+        .token_address(TOKEN_ADDRESS)
     )
 
     with pytest.raises(Exception, match='Must add at least one recipient before encoding.'):
@@ -99,11 +99,11 @@ def test_it_should_throw_when_signing_with_no_recipients(passphrase):
 def test_it_should_throw_when_signing_without_a_token_address(passphrase):
     builder = (
         BatchTransferBuilder
-            .new()
-            .gas_price('5000000000')
-            .gas_limit('21000')
-            .nonce('1')
-            .add_recipient(RECIPIENT_A, 100000)
+        .new()
+        .gas_price('5000000000')
+        .gas_limit('21000')
+        .nonce('1')
+        .add_recipient(RECIPIENT_A, 100000)
     )
 
     with pytest.raises(Exception, match='Must set tokenAddress before encoding.'):

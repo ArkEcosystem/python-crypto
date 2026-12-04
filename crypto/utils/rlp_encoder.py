@@ -1,5 +1,6 @@
 from typing import Union
 
+
 class RlpEncoder:
     @classmethod
     def encode(cls, data: Union[str, bytes, int, list]) -> str:

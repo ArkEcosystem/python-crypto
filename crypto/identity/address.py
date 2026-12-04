@@ -1,11 +1,13 @@
 import hashlib
-from binascii import unhexlify
 import re
+from binascii import unhexlify
+
+from Cryptodome.Hash import keccak
+
+from coincurve import PublicKey
 
 from crypto.identity.private_key import PrivateKey
 
-from Cryptodome.Hash import keccak
-from coincurve import PublicKey
 
 class Address:
     @classmethod
@@ -82,7 +84,7 @@ class Address:
             if (hashed[i >> 1] & 0x0F) >= 8:
                 chars[i + 1] = chars[i + 1].upper()
 
-        return "0x" + ''.join(chars)
+        return '0x' + ''.join(chars)
 
     @classmethod
     def validate(cls, address: str) -> bool:

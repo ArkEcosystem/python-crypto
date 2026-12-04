@@ -2,6 +2,7 @@ import json
 
 from crypto.utils.message import Message
 
+
 def test_verify_with_publicKey(load_transaction_fixture):
     fixture = load_transaction_fixture('message-sign')
 
@@ -15,6 +16,7 @@ def test_verify_with_publicKey(load_transaction_fixture):
 
     assert isVerified is True
 
+
 def test_message_sign_verification(load_transaction_fixture, passphrase):
     fixture = load_transaction_fixture('message-sign')
 
@@ -27,6 +29,7 @@ def test_message_sign_verification(load_transaction_fixture, passphrase):
     isVerified = message.verify()
 
     assert isVerified is True
+
 
 def test_to_dict(load_transaction_fixture):
     fixture = load_transaction_fixture('message-sign')
@@ -42,6 +45,7 @@ def test_to_dict(load_transaction_fixture):
     assert data['signature'] == fixture['signature']
     assert data['public_key'] == fixture['publicKey']
     assert data['message'] == fixture['message']
+
 
 def test_to_json(load_transaction_fixture):
     fixture = load_transaction_fixture('message-sign')

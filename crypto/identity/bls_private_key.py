@@ -6,7 +6,8 @@ from os.path import dirname
 
 sys.path.append(os.path.join(dirname(dirname(__file__)), 'thirdparty/bls-signatures/python-impl'))
 
-from schemes import BasicSchemeMPL
+from schemes import BasicSchemeMPL  # noqa: E402, I100, I201
+
 
 class BLSPrivateKey(object):
     def __init__(self, private_key: bytes):

@@ -5,22 +5,24 @@ import pytest
 from crypto.exceptions import InvalidUsernameException
 from crypto.transactions.builder.username_registration_builder import UsernameRegistrationBuilder
 
+
 def test_username_registration_transaction(passphrase, username, load_transaction_fixture):
     fixture = load_transaction_fixture('transactions/username-registration')
 
     builder = (
         UsernameRegistrationBuilder
-            .new()
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .nonce(fixture['data']['nonce'])
-            .username(username)
-            .sign(passphrase)
+        .new()
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .nonce(fixture['data']['nonce'])
+        .username(username)
+        .sign(passphrase)
     )
 
     assert builder.transaction.serialize().hex() == fixture['serialized']
     assert builder.transaction.data['hash'] == fixture['data']['hash']
     assert builder.verify()
+
 
 def test_it_accepts_valid_usernames():
     try:

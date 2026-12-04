@@ -8,13 +8,13 @@ def test_token_approve_transaction(passphrase, load_transaction_fixture):
 
     builder = (
         TokenApproveBuilder
-            .new()
-            .spender(fixture['data']['to'], int(fixture['data']['value']))
-            .to(fixture['data']['to'])
-            .nonce(fixture['data']['nonce'])
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .sign(passphrase)
+        .new()
+        .spender(fixture['data']['to'], int(fixture['data']['value']))
+        .to(fixture['data']['to'])
+        .nonce(fixture['data']['nonce'])
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .sign(passphrase)
     )
 
     assert builder.transaction.data['gasPrice'] == int(
@@ -40,13 +40,13 @@ def test_token_approve_serialization(passphrase, load_transaction_fixture):
 
     builder = (
         TokenApproveBuilder
-            .new()
-            .spender(fixture['data']['to'], int(fixture['data']['value']))
-            .to(fixture['data']['to'])
-            .nonce(fixture['data']['nonce'])
-            .gas_price(fixture['data']['gasPrice'])
-            .gas_limit(fixture['data']['gasLimit'])
-            .sign(passphrase)
+        .new()
+        .spender(fixture['data']['to'], int(fixture['data']['value']))
+        .to(fixture['data']['to'])
+        .nonce(fixture['data']['nonce'])
+        .gas_price(fixture['data']['gasPrice'])
+        .gas_limit(fixture['data']['gasLimit'])
+        .sign(passphrase)
     )
 
     serialized = builder.transaction.serialize().hex()

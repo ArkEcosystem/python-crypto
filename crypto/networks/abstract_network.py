@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+
 class AbstractNetwork(ABC):
     @abstractmethod
     def chain_id(self) -> int:

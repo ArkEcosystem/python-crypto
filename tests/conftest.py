@@ -1,6 +1,8 @@
-import pytest
 import json
 import os
+
+import pytest
+
 from crypto.configuration.network import Network
 from crypto.networks.testnet import Testnet
 
@@ -12,6 +14,7 @@ def configure_network():
     This fixture runs automatically once per test session.
     """
     Network.set_network(Testnet())
+
 
 @pytest.fixture
 def load_transaction_fixture():
@@ -32,8 +35,9 @@ def load_transaction_fixture():
             return json.load(f)
     return _load_transaction_fixture
 
+
 @pytest.fixture
 def passphrase():
     """Passphrase used for tests"""
 
-    return 'found lobster oblige describe ready addict body brave live vacuum display salute lizard combine gift resemble race senior quality reunion proud tell adjust angle'
+    return 'found lobster oblige describe ready addict body brave live vacuum display salute lizard combine gift resemble race senior quality reunion proud tell adjust angle'  # noqa: E501
