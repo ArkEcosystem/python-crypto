@@ -36,7 +36,7 @@ jobs:
           . venv/bin/activate
           pip install .[dev]
 
-      - name: Update Python dependencies
+      - name: Update dependencies
         run: |
           . venv/bin/activate
           python .github/scripts/update_dependencies.py
@@ -47,10 +47,10 @@ jobs:
           token: ${{ secrets.GH_TOKEN }}
           base: ${{ matrix.branch }}
           add-paths: setup.py
-          commit-message: "${{ matrix.prefix }}: update Python dependencies"
+          commit-message: "${{ matrix.prefix }}: update dependencies"
           committer: GitHub <noreply@github.com>
           author: ${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>
-          branch: chore/${{ matrix.branch }}/update-python-dependencies
+          branch: chore/${{ matrix.branch }}/update-dependencies
           delete-branch: true
-          title: "${{ matrix.prefix }}: update Python dependencies"
+          title: "${{ matrix.prefix }}: update dependencies"
           draft: false
