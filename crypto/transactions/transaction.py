@@ -24,8 +24,6 @@ TRANSACTION_ATTRIBUTES = {
     'vendorField': None,
     'vendorFieldHex': None,
     'version': None,
-    'lockTransactionId': None,
-    'lockSecret': None,
     'expiration': None
 }
 
