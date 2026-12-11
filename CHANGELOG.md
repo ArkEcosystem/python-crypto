@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+## 3.0.0 - 2026-12-11
+
 ### Fixed
 
 - Deserialize the vendor field into `vendorFieldHex`, which also fixes the id of transactions with a vendor field
@@ -42,4 +44,5 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - created network objects instead of loading network settings from an ini file which is not included in the built package
 
 ## 0.1.0 - 2018-08-27
+
 - Initial Release
