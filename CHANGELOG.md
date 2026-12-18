@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Fixed
+
+- Include the second signature in the id of a deserialized transaction, so it matches the id from the builder
+- Sign a transaction that is already signed without including its previous signature, so the new signature verifies
+
 ## 3.0.0 - 2026-12-11
 
 ### Fixed
