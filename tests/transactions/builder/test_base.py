@@ -46,3 +46,27 @@ def test_set_type_group_with_type_group():
 
     transaction.set_type_group(TRANSACTION_TYPE_GROUP.RESERVED)
     assert transaction.transaction.typeGroup == 1000
+
+
+def test_schnorr_sign_again_gives_a_valid_signature():
+    transaction = Transfer(recipientId='AGeYmgbg2LgGxRW2vNNJvQ88PknEJsYizC', amount=200000000)
+    transaction.set_nonce(1)
+    transaction.schnorr_sign('this is a top secret passphrase')
+    first_signature = transaction.transaction.signature
+
+    transaction.schnorr_sign('this is a top secret passphrase')
+
+    assert transaction.transaction.signature == first_signature
+    assert transaction.schnorr_verify()
+
+
+def test_schnorr_sign_again_after_a_change_gives_a_valid_signature():
+    transaction = Transfer(recipientId='AGeYmgbg2LgGxRW2vNNJvQ88PknEJsYizC', amount=200000000)
+    transaction.set_nonce(1)
+    transaction.schnorr_sign('this is a top secret passphrase')
+
+    transaction.set_amount(300000000)
+    transaction.schnorr_sign('this is a top secret passphrase')
+
+    assert transaction.schnorr_verify()
+    assert transaction.transaction.id == transaction.transaction.get_id()
