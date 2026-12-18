@@ -57,6 +57,17 @@ def test_transaction_deserialize_second_signature():
     assert deserialized.signSignature == transaction.transaction.signSignature.decode()
 
 
+def test_transaction_deserialize_second_signature_keeps_the_id():
+    transaction = _signed_transfer()
+    transaction.second_sign('this is a second secret passphrase')
+
+    serialized = transaction.transaction.serialize(False, False, True)
+    deserialized = Transaction().deserialize(serialized)
+
+    assert deserialized.id == transaction.transaction.id
+    assert deserialized.id == deserialized.get_id()
+
+
 def test_transaction_deserialize_without_signature(transaction_type_0):
     serialized = Transaction(**transaction_type_0).serialize()
     deserialized = Transaction().deserialize(serialized)

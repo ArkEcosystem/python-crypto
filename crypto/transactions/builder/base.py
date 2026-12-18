@@ -35,7 +35,7 @@ class BaseTransactionBuilder(object):
             passphrase (str): passphrase associated with the account sending this transaction
         """
         self.transaction.senderPublicKey = PublicKey.from_passphrase(passphrase)
-        msg = hashlib.sha256(self.transaction.to_bytes(False, True, False)).digest()
+        msg = hashlib.sha256(self.transaction.to_bytes(True, True, False)).digest()
         secret = unhexlify(PrivateKey.from_passphrase(passphrase).to_hex())
         self.transaction.signature = hexlify(schnorr.bcrypto410_sign(msg, secret))
         self.transaction.id = self.transaction.get_id()

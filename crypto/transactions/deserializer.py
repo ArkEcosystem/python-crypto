@@ -1,6 +1,5 @@
 import inspect
 from binascii import hexlify, unhexlify
-from hashlib import sha256
 from importlib import import_module
 
 from binary.unsigned_integer.reader import read_bit16, read_bit32, read_bit64, read_bit8
@@ -86,6 +85,6 @@ class Deserializer(object):
             object: Transaction resource object of currently deserialized data
         """
 
-        transaction.id = sha256(unhexlify(transaction.serialize(False, True, False))).hexdigest()
+        transaction.id = transaction.get_id()
 
         return transaction
