@@ -2,7 +2,7 @@ import setuptools
 
 
 requires = [
-    'base58>=2.1.1',
+    'base58>=2.2.0',
     'binary-helpers>=0.0.4',
     'coincurve>=21.0.0',
     'pycryptodomex>=3.24.2',
